@@ -57,6 +57,8 @@ nav:
     items: [/docs/crates]
   - group: Operate
     items: [/docs/deployment]
+  - group: Hosted by Intracav (optional)
+    items: [/docs/hosted-api]
   - group: Reference
     items: [/docs/api-reference, /docs/changelog]
   - group: Built on MagicAF
