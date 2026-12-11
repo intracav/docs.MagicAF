@@ -11,7 +11,7 @@ difficulty: intermediate
 
 Everything else on this site is a framework you run yourself. The **hosted API** is the one exception, and it is optional: Intracav runs Lumen's models, a set of read-only reference tools, and the MagicAF research methods on its own infrastructure, behind an HTTPS API and a remote MCP server. You call them with a developer key; you host nothing. Nothing in the framework depends on it, and a self-hosted or air-gapped MagicAF deployment never calls it.
 
-This section is for developers and researchers whose Lumen account or team has developer access, which Intracav turns on per person or per team. You will leave knowing the base URL, how to authenticate, which endpoints exist, what happens to the text you send, and what is not hosted.
+This section is for developers and researchers whose Lumen account or team has developer access. Intracav grants it per person or per team: without it, Lumen's **Settings › Developer** page shows **Request access**, which sends a short form to Intracav under your account's email, and Intracav replies by email. You will leave knowing the base URL, how to authenticate, which endpoints exist, what happens to the text you send, and what is not hosted.
 
 {{< card-grid >}}
 {{< card title="Connect Claude Code and Codex" href="/docs/hosted-api/connect-claude-code-codex/" tint="accent" label="Setup" >}}
@@ -127,7 +127,22 @@ De-identification is a pattern-based safeguard on model calls only, not a guaran
 - **Model calls** (`POST /models/invoke`, and `lumen_invoke_model` over MCP) are de-identified by pattern before the text reaches the model provider, whatever else the server is configured to do. Identifiers found are replaced with placeholders, and the placeholders in the answer are restored before it is returned. `deidentified_entities` counts what was replaced.
 - **Streaming:** `delta` frames carry the model's text before identifiers are restored, so they may contain placeholders. Only `done.output_text` is restored; treat it as the answer.
 - **Tool and research calls** are not de-identified. Research rendering takes dataset schemas (column names and types), never values; run the R code it returns in your own session.
-- A [project](https://docs.intracav.ai/developers/developer-keys/#how-to-use-projects)'s data policy is a record of what the project is approved for. The API does not enforce it.
+
+### Project data policy
+
+A key that belongs to a [project](https://docs.intracav.ai/developers/developer-keys/#how-to-use-projects) carries that project's data policy, and the server enforces it before the request runs:
+
+| Data policy | Requests carrying a direct identifier |
+|---|---|
+| No patient data | Refused: `422 patient_data_not_allowed` |
+| De-identified data | Refused: `422 patient_data_not_allowed` |
+| Institutional approval on file | Allowed; model input is still de-identified before the provider |
+
+- **Direct identifiers checked:** Social Security number, medical record number, email address, phone number, fax number, date of birth. Names, plain dates, ages, ZIP codes and URLs do not trigger a refusal.
+- **Calls checked:** model calls (REST, streaming, and `lumen_invoke_model` over MCP), tool calls, `POST /research/review` and `POST /research/interpret/check`.
+- **The refusal** names the kinds of identifier found, never the values. Over MCP it arrives as a tool result with `isError: true` ending in `(patient_data_not_allowed)`.
+- **Keys outside a project** (personal and team keys) are not checked this way.
+- Detection is pattern-based, so it can miss an identifier. A project owner, or a team owner or admin, changes the policy in Lumen under **Settings › Developer** with **Change data policy** on the project's row.
 
 ## Limits
 

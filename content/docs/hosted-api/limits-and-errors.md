@@ -31,7 +31,7 @@ The hosted API meters every call. A limit is enforced before the work runs, and 
 
 ## The Evaluation plan
 
-Intracav assigns a plan when it turns on developer access, and can set custom daily and key limits for a workspace. The **Evaluation** plan, for trying the platform, has these defaults:
+Intracav assigns a plan when it grants developer access (people ask from Lumen under **Settings › Developer** › **Request access**), and can set custom daily and key limits for a workspace. The **Evaluation** plan, for trying the platform, has these defaults:
 
 | Evaluation | |
 |---|---|
@@ -80,6 +80,12 @@ These are checked on every request, before anything runs.
 | 403 | `model_not_in_plan` | The plan does not include this model class |
 | 501 | `capability_not_hosted` | The capability is not hosted (planned, or local-only such as Reflex) |
 | 404 | `developer_platform_disabled` | The server you called has the developer platform switched off |
+
+## Data policy refusals
+
+| Status | Code | Meaning |
+|---|---|---|
+| 422 | `patient_data_not_allowed` | The key's project is set to No patient data or De-identified data, and the request contains what looks like a Social Security number, medical record number, email address, phone or fax number, or date of birth. The message names the kinds found, never the values. Checked on model calls, tool calls, and research review and interpretation. See [Project data policy](/docs/hosted-api/#project-data-policy) |
 
 ## Other errors
 

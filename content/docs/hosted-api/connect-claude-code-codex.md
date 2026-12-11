@@ -137,9 +137,10 @@ Find the code in the tool's error output or in `claude mcp list`, then check thi
 | `401 wrong_credential_type` | The value is not a developer key: a Lumen sign-in token, or a website assistant `sk_` key | Use an `lmk_` key from **Settings › Developer**. If the value starts with `$`, it is an unexpanded variable: see `missing_credential` |
 | `403 membership_ended` | The person the key acts for left the team, or no longer holds the owner or admin role a team key needs | Ask a team admin, or create a personal key |
 | `403 project_unavailable` | The key's project was archived, or its person no longer has the owner or developer role in it | Use a key for an active project |
-| `403 not_entitled` | Developer access for the key's workspace has ended | Ask your Intracav contact or support@intracav.ai |
+| `403 not_entitled` | Developer access for the key's workspace has ended | In Lumen, **Settings › Developer** › **Request access**; support@intracav.ai if the form won't send |
 | `403 scope_missing` | The key lacks a scope: `mcp:connect` for any MCP call, or the tool's own scope | Create a key with the scope |
 | `403 capability_not_in_plan` | Your plan does not include that capability | Check `magicaf_capabilities` |
+| `422 patient_data_not_allowed` | The key's project is set to No patient data or De-identified data, and the call contained what looks like an SSN, medical record number, email, phone or fax number, or date of birth | Remove it and call again. If your institution has approved this data, a project owner changes the project to Institutional approval on file |
 | `429 rate_limited` | The key's per-minute limit | Wait a minute |
 | `429 daily_request_limit`, `key_daily_limit`, `daily_token_limit` | A daily allowance is spent | Wait until midnight UTC; see [Limits and errors](/docs/hosted-api/limits-and-errors/) |
 | `405 method_not_allowed` | The client sent `GET` to open a stream | Use a client that speaks Streamable HTTP over `POST` |
