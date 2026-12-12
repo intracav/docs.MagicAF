@@ -118,6 +118,16 @@ With `"stream": true` the answer arrives as server-sent events: `delta` frames `
 
 The tools are an allowlist of read-only reference lookups that take no caller identity and write nothing: literature (PubMed), openFDA drug, adverse-event, device-event and recall searches, ICD-10, RxNorm, NPI, ClinicalTrials.gov, HCPCS, CMS coverage, NCCI, the Medicare fee schedule, drug interactions, lab reference ranges, a medical calculator, a renal dose check, an IV drip calculator, and the current time. `GET /tools` lists the exact names and input schemas. Arguments are limited to 32 KB, keys starting with `__` are reserved, and a call that runs past 60 seconds returns `504 tool_timeout`.
 
+### Research methods
+
+The research methods are MagicAF's validated statistical methods, served so you can plan and check an analysis without running anything on Intracav's side. Your data never leaves your machine: you send method parameters and dataset schemas (column names and types only), and you get back R code to run in your own R session.
+
+- `GET /research/methods` lists the methods, optionally for one `category`; `GET /research/methods/{id}` gives one method's parameters, assumptions and outputs.
+- `POST /research/methods/{id}/render` returns the method's R code for your `params` and `schemas`.
+- `POST /research/review` runs a rule-based review of an analysis plan; `POST /research/interpret/check` checks written conclusions against the results they claim. The text you send for these two is checked against your project's [data policy](#project-data-policy).
+
+Over MCP the same methods are the `research_list_methods`, `research_get_method`, `research_render`, `research_review` and `research_check_interpretation` tools. Every research call needs the `research:execute` scope. The library itself, to run in your own deployment, is [`magicaf-research`](/docs/crates/magicaf-research/).
+
 ## De-identification
 
 {{< callout type="danger" title="Send no patient data" >}}
@@ -151,5 +161,10 @@ Each key has a per-minute limit, and each workspace has a daily request and mode
 ## What is not hosted
 
 - **MagicAF Reflex** and **routing** run locally with the MagicAF SDK. `GET /capabilities` lists them as local-only; there is no hosted endpoint and no `reflex:execute` scope you can grant. See [MagicAF Reflex](/docs/reflex/) and [`magicaf-routing`](/docs/crates/magicaf-routing/).
-- **Agents, knowledge (RAG), documents, workflows and artifacts** are listed by `GET /capabilities` as planned. Their scopes exist but cannot be granted yet.
+- **Agents, knowledge (RAG), documents, workflows and artifacts** are listed by `GET /capabilities` as planned. Their scopes exist but cannot be granted yet. Until they are hosted:
+  - **Agents:** build them in your own deployment with [`magicaf-agent`](/docs/crates/magicaf-agent/).
+  - **Knowledge and RAG:** run retrieval yourself with [`magicaf-knowledge`](/docs/crates/magicaf-knowledge/).
+  - **Documents:** parse and ingest with [`magicaf-document`](/docs/crates/magicaf-document/).
+  - **Workflows:** Lumen's own workflows run inside the Lumen app; see [Workflows](https://docs.intracav.ai/workflows/) in the Lumen docs.
+  - **Artifacts:** generated documents, decks and sheets are made in Lumen chat, not through the API.
 - **The framework itself.** The hosted API does not replace a MagicAF deployment: it is a convenience for calling what Intracav already runs. To run retrieval, agents or models inside your own network, start with the [Quickstart](/docs/getting-started/quickstart/).
