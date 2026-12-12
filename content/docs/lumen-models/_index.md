@@ -20,7 +20,7 @@ This section is for engineers building clinical or other high-stakes retrieval s
 | **LMN Sirona** | Most capable. Complex cases, conflicting evidence, long documents, multi-step agents. | Plus, Max, Teams, and Enterprise plans |
 | **LMN Brigid** | Fast. Quick, capable answers to everyday clinical questions. | The free plan for individual clinicians |
 
-Both are clinical models post-trained by Intracav for use inside Lumen. Their base models are not disclosed, and neither is available outside Lumen: there is no API and there are no downloadable weights. The product description lives at [intracav.ai/models](https://intracav.ai/models).
+Both are clinical models post-trained by Intracav for use inside Lumen. Their base models are not disclosed, and there are no downloadable weights. Outside the Lumen app, Intracav serves Lumen's models only through its [hosted developer API](/docs/hosted-api/), to people and teams it grants access to. The product description lives at [intracav.ai/models](https://intracav.ai/models).
 
 What matters for an engineer is where they sit. Neither model answers from memory alone. Lumen runs hybrid retrieval (dense, full-text, and a clinical knowledge graph, fused by reciprocal rank), reranks with a cross-encoder, admits evidence into the context by source authority with clinical practice guidelines first, and only then calls Sirona or Brigid, which may call clinical tools before citing what it used. Those retrieval and orchestration layers are built on MagicAF.
 
